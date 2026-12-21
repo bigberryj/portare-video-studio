@@ -22,9 +22,13 @@ QA helper scripts refuse to run against any site whose `siteurl` is not the loop
 | Config allowlist and bounds | `php tests/run-tests.php` | **PASS 43 assertions** |
 | Real WordPress REST, storage, permissions | `wp eval-file tests/wp-integration.php` | **PASS 25 assertions** |
 | Real WordPress admin screen wiring | `wp eval-file tests/wp-admin-screen.php` | **PASS 18 assertions** |
-| Public player in Chromium | `node tests/browser-public.cjs` | **PASS 40 checks, 0 page exceptions** |
+| Public player in Chromium | `node tests/browser-public.cjs` | **PASS 44 checks, 0 page exceptions** |
 | Editor end-to-end in Chromium | `node tests/browser-admin.cjs` | **PASS 28 checks, 0 page exceptions** — run with pretty permalinks, then again with plain permalinks (`?rest_route=`) |
 | Dependency audit | `npm audit --audit-level=high` | 0 vulnerabilities (single dev dependency, `playwright-core`; no runtime Node dependencies) |
+
+### What the public player run actually did
+
+Desktop (1440 px) and phone (390 px) viewports on a WordPress page holding two shortcode placements of the fixture design: both mount independently; nothing plays unsolicited; pressing Play advances real playback time on that instance only; pausing freezes it; the seek slider changes `currentTime`; all eight mask shapes apply to `.pvs-media` while `.pvs-overlay` keeps `clip-path: none`; effects, responsive framing and fit `cover` apply; a title containing markup renders as text and a `javascript:` CTA stays hidden; hiding the extended controls keeps Play; no horizontal overflow; scrolling the video off-screen pauses it. Then: reduced-motion context blocks autoplay but still allows an explicit Play; a missing media file shows the visible error; hover-to-play starts on frame enter and pauses on leave; `loop` sets `video.loop`; a payload with autoplay enabled starts muted playback when visible.
 
 ### What the editor run actually did
 
@@ -60,6 +64,7 @@ Screenshots were captured and inspected for the editor at 1440 px and 1024 px an
 - Video formats other than H.264/yuv420p MP4; WebM/Ogg and AVIF poster are accepted by the allowlist but not exercised.
 - Physical touch devices, real screen readers, Safari/Firefox, and very large video files.
 - Concurrent editing of one design by two administrators.
+- **A separate reviewer's code review.** An independent review was dispatched to a subagent, but that provider was rate-limited and returned nothing; the spec and security review was therefore carried out by the implementing agent and the suites above.
 
 ## QA fixtures
 

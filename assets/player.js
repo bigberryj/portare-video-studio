@@ -79,16 +79,16 @@
     });
     video.addEventListener('error',()=>message(root,'Unable to load this video. Check the Media Library file and its browser-compatible format.'));
     video.addEventListener('loadedmetadata',()=>{message(root,'');maybeAuto(root);});
-    frame.addEventListener('pointerenter',e=>{if(!s.options.editing&&e.pointerType==='mouse'&&s.config.playback.hover)attempt(root,true);});
-    frame.addEventListener('pointerleave',e=>{if(!s.options.editing&&e.pointerType==='mouse'&&s.config.playback.hover)video.pause();});
-    frame.addEventListener('click',e=>{if(!s.options.editing&&s.config.playback.hover&&!e.target.closest('a,button,input'))toggle(root);});
+    frame.addEventListener('pointerenter',e=>{if(!s.options.editing&&s.config&&e.pointerType==='mouse'&&s.config.playback.hover)attempt(root,true);});
+    frame.addEventListener('pointerleave',e=>{if(!s.options.editing&&s.config&&e.pointerType==='mouse'&&s.config.playback.hover)video.pause();});
+    frame.addEventListener('click',e=>{if(!s.options.editing&&s.config&&s.config.playback.hover&&!e.target.closest('a,button,input'))toggle(root);});
     frame.addEventListener('keydown',e=>{if(!s.options.editing&&e.target===frame&&['Enter',' '].includes(e.key)){e.preventDefault();toggle(root);}});
     cta.addEventListener('click',e=>{if(s.options.editing)e.preventDefault();});
     roots.add(root); observer.observe(root);return s;
   }
   function maybeAuto(root) {
     const s=root._pvs;
-    if(s&&!s.options.editing&&s.config.enabled&&s.config.playback.autoplay&&!s.config.playback.hover&&s.visible&&!s.autoStarted&&!document.hidden&&!reduced.matches){s.autoStarted=true;attempt(root,false);}
+    if(s&&!s.options.editing&&s.config&&s.config.enabled&&s.config.playback.autoplay&&!s.config.playback.hover&&s.visible&&!s.autoStarted&&!document.hidden&&!reduced.matches){s.autoStarted=true;attempt(root,false);}
   }
   const observer = new IntersectionObserver(entries=>entries.forEach(entry=>{
     const s=entry.target._pvs;if(!s)return;s.visible=entry.isIntersecting;
@@ -97,6 +97,7 @@
   }),{threshold:0.05});
   function apply(root, config, viewport) {
     const s=root._pvs;if(!s)return;
+    if(!config||typeof config!=='object')return;
     s.config=config;if(viewport)s.options.viewport=viewport;
     const c=config,f=frameConfig(c,s.options.viewport), x=c.framing?bound(f.x,0,100,50):50,y=c.framing?bound(f.y,0,100,50):50,z=c.framing?bound(f.zoom,100,250,100):100;
     root.hidden=!s.options.editing&&!c.enabled;

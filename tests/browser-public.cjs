@@ -65,6 +65,44 @@ const record = name => results.push({ name, pass: true });
     await reducedPage.locator('.pvs-play').first().click();await reducedPage.waitForFunction(()=>document.querySelector('.pvs-video').currentTime>.1);record('reduced motion allows intentional playback');
     await reducedPage.evaluate(()=>{const r=document.querySelector('.pvs-root'),d=JSON.parse(r.dataset.pvs);d.media.video.url=location.origin+'/missing-video.mp4';PVS.render(r,d.config,d.media);});
     await reducedPage.waitForFunction(()=>document.querySelector('.pvs-error').textContent.startsWith('Unable to load'));record('failed media is visibly explained');
+    // Hover-to-play and loop behaviour on an ordinary (non-reduced-motion) page.
+    const hoverPage=await anonymous.newPage();
+    hoverPage.on('pageerror',e=>errors.push({message:e.message}));
+    await hoverPage.goto(fixture.pageUrl,{waitUntil:'networkidle'});
+    await hoverPage.waitForSelector('[data-pvs-ready="true"]');
+    await hoverPage.evaluate(()=>{
+      const r=document.querySelector('.pvs-root'),d=JSON.parse(r.dataset.pvs);
+      d.config.playback.hover=true;d.config.playback.autoplay=false;d.config.playback.loop=true;
+      window.PVS.render(r,d.config,d.media);
+      document.querySelector('.pvs-root').scrollIntoView({block:'center'});
+    });
+    await hoverPage.mouse.move(5,5);
+    await hoverPage.waitForTimeout(200);
+    assert.equal(await hoverPage.locator('.pvs-video').first().evaluate(v=>v.paused),true);
+    const hoverBox=await hoverPage.locator('.pvs-root .pvs-frame').first().boundingBox();
+    await hoverPage.mouse.move(hoverBox.x+hoverBox.width/2,hoverBox.y+hoverBox.height/2);
+    await hoverPage.waitForFunction(()=>{const v=document.querySelector('.pvs-video');return !v.paused&&v.currentTime>0.2;},{timeout:15000});
+    record('hover plays the video');
+    assert.equal(await hoverPage.locator('.pvs-video').first().evaluate(v=>v.loop),true);record('loop switch sets video.loop');
+    await hoverPage.mouse.move(5,5);
+    await hoverPage.waitForFunction(()=>document.querySelector('.pvs-video').paused,{timeout:5000});
+    record('leaving the frame pauses hover playback');
+    await hoverPage.close();
+    // Autoplay on load: rewrite the fixture payload's autoplay flag as the HTML is served.
+    const autoPage=await anonymous.newPage();
+    autoPage.on('pageerror',e=>errors.push({message:e.message}));
+    await autoPage.route(fixture.pageUrl,async route=>{
+      const res=await route.fetch();let html=await res.text();
+      const rewritten=html.split('&quot;autoplay&quot;:false').join('&quot;autoplay&quot;:true');
+      assert.notEqual(rewritten,html,'fixture payload contains the autoplay flag');
+      await route.fulfill({response:res,body:rewritten});
+    });
+    await autoPage.goto(fixture.pageUrl,{waitUntil:'networkidle'});
+    await autoPage.waitForSelector('[data-pvs-ready="true"]');
+    await autoPage.waitForFunction(()=>{const v=document.querySelector('.pvs-video');return v&&!v.paused&&v.currentTime>0.2;},{timeout:15000});
+    assert.equal(await autoPage.locator('.pvs-video').first().evaluate(v=>v.muted),true);
+    record('muted autoplay starts when the video is visible');
+    await autoPage.close();
     assert.equal(errors.length,0,JSON.stringify(errors));
     console.log('PASS '+results.length+' public browser checks; zero page exceptions');
   } finally {
