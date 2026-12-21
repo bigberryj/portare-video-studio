@@ -66,6 +66,30 @@ Screenshots were captured and inspected for the editor at 1440 px and 1024 px an
 - Concurrent editing of one design by two administrators.
 - **A separate reviewer's code review.** An independent review was dispatched to a subagent, but that provider was rate-limited and returned nothing; the spec and security review was therefore carried out by the implementing agent and the suites above.
 
+## Re-running the QA suites (local, disposable)
+
+The QA site was created for this verification and is **not** Portare:
+
+```bash
+sudo docker start pvs-qa-db pvs-qa-web          # containers kept between runs
+# (first time) install WordPress + import an MP4/PNG into the Media Library, then activate the plugin
+
+# private fixture: session cookies + media IDs, written to a 0600 file outside the repo
+sudo docker exec -e PVS_QA=1 pvs-qa-web php /usr/local/bin/wp eval-file \
+  /var/www/html/wp-content/plugins/portare-video-studio/tests/qa-fixture.php \
+  --allow-root --path=/var/www/html > ~/.pvs-qa-fixture.json && chmod 600 ~/.pvs-qa-fixture.json
+
+cd portare-video-studio
+php tests/run-tests.php
+sudo docker exec -e PVS_QA=1 pvs-qa-web php /usr/local/bin/wp eval-file /var/www/html/wp-content/plugins/portare-video-studio/tests/wp-integration.php --allow-root --path=/var/www/html
+sudo docker exec -e PVS_QA=1 pvs-qa-web php /usr/local/bin/wp eval-file /var/www/html/wp-content/plugins/portare-video-studio/tests/wp-admin-screen.php --allow-root --path=/var/www/html
+npm install
+PVS_QA_FIXTURE=~/.pvs-qa-fixture.json node tests/browser-public.cjs
+PVS_QA_FIXTURE=~/.pvs-qa-fixture.json node tests/browser-admin.cjs   # prints created design IDs; delete them with wp post delete ID --force
+```
+
+The containers were stopped after verification. QA session cookies expire after two hours; re-run the fixture to refresh them.
+
 ## QA fixtures
 
 `tests/qa-fixture.php`, `tests/wp-integration.php` and `tests/wp-admin-screen.php` are guarded to the loopback QA site and its `pvs-qa-*` users. `tests/browser-admin.cjs` creates temporary designs and one temporary page, deletes the page itself, and writes the created design IDs to its evidence JSON for cleanup with `wp post delete … --force`.
