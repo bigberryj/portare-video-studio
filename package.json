@@ -1,10 +1,10 @@
 {
   "name":"portare-video-studio",
-  "version":"0.1.0",
+  "version":"0.1.1",
   "private":true,
   "description":"Development verification tools; no Node runtime required by WordPress",
   "scripts":{
-    "test":"php tests/run-tests.php && node --check assets/player.js && node --check assets/admin.js",
+    "test":"php tests/run-tests.php && php tests/builder-asset-scope.php && node --check assets/player.js && node --check assets/admin.js",
     "test:public":"node tests/browser-public.cjs",
     "test:admin":"node tests/browser-admin.cjs"
   },

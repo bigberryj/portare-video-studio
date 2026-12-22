@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 — 2026-12-21
+
+- Installed and verified on isolated Portare staging; actual Media Library/save/reload and Brizy Shortcode drag/configure/Update/public-playback workflows, desktop/phone, with exact QA cleanup and preservation checks. See `docs/staging-install.md`.
+- Fixed Brizy fresh-editor preview: shortcode HTML arrives after footer script printing, so preload the shared player only inside an authorized editable Brizy iframe. Nine scope regression assertions. No global frontend enqueue.
+- Business production remains untouched; feature-branch PR remains open.
+
 ## 0.1.0 — 2026-12-21
 
 First vertical slice. Standalone WordPress plugin, independent of Brizy internals.

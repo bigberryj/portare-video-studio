@@ -7,6 +7,7 @@ final class PVS_Plugin {
         add_action('init', [self::class,'register']);
         add_action('admin_menu', [self::class,'menu']);
         add_action('admin_enqueue_scripts', [self::class,'admin_assets']);
+        add_action('wp_enqueue_scripts', [self::class,'builder_assets']);
         add_action('rest_api_init', [self::class,'routes']);
         add_shortcode('portare_video', [self::class,'shortcode']);
     }
@@ -20,6 +21,14 @@ final class PVS_Plugin {
         wp_register_script('pvs-player',plugins_url('assets/player.js',PVS_FILE),[],PVS_VERSION,true);
     }
     public static function permitted(): bool { return current_user_can('manage_options'); }
+    /** Brizy fetches shortcode HTML after the iframe footer has already printed. */
+    public static function builder_assets(): void {
+        if (!defined('BRIZY_VERSION') || !isset($_GET['is-editor-iframe'],$_GET['post']) || !self::permitted()) { return; }
+        $post=$_GET['post'];
+        if (!is_scalar($post) || !preg_match('/^[1-9]\d*$/',(string)$post) || !current_user_can('edit_post',(int)$post)) { return; }
+        wp_enqueue_style('pvs-player');
+        wp_enqueue_script('pvs-player');
+    }
     public static function menu(): void {
         add_menu_page('Portare Video Studio','Video Studio','manage_options','portare-video-studio',[self::class,'screen'],'dashicons-video-alt3',58);
     }

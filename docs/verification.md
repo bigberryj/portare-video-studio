@@ -1,5 +1,7 @@
 # Verification record — 0.1.0 (2026-12-21)
 
+**Later staging verification:** 0.1.1 is installed and actual Brizy editor/public playback has now been exercised. See [staging-install.md](staging-install.md). The record below is the earlier disposable-local test history, not the current deployment boundary.
+
 ## Where it was tested
 
 An **isolated, disposable** WordPress install on this workstation — not Portare.

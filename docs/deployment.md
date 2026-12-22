@@ -1,5 +1,7 @@
 # Installation and rollback
 
+**Installed on Portare staging: 0.1.1.** See [staging-install.md](staging-install.md) for actual installed verification, backup, cleanup, known Brizy baseline and rollback. The sections below describe the general workflow.
+
 Build runtime ZIP with `python3 tools/package.py`. Upload the resulting ZIP through WordPress Plugins → Add New → Upload Plugin, or install the release through the site's approved deployment workflow. GitHub is the source/review record; 0.1.0 does not implement unattended updates or an auto-updater.
 
 Requirements: WordPress 6.6+, PHP 8.0+, modern browser, supported Media Library video. No Node/Composer/database service is required at runtime. Do not deploy source tests/development dependencies to a public plugin directory.
